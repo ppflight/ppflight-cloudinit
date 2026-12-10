@@ -40,11 +40,11 @@ curl -fsSL https://raw.githubusercontent.com/ppflight/ppflight-cloudinit/main/in
 
 镜像固定到官方日期版地址，并同时验证目录 SHA-256 和官方 checksum，避免 `latest` 更新导致安装中断。
 
-**3.3.1 镜像清单**：已于 2026-11-08 核对各保留系统分支最新发布的官方云镜像，
+**3.3.3 镜像清单**：已于 2026-12-10 核对各保留系统分支最新发布的官方云镜像，
 把这次选中的日期版和校验值写入清单，再在制作阶段安装剩余补丁。
 不是永久沿用旧基础镜像，也不在执行中跟随可变的 `latest` 链接。
 12 个系统/固件选项保留，TCP 首次初始化调优一并包含。
-具体发布日期和来源见[本次镜像核对记录](docs/SOURCE-REVIEW-2026-11-08.md)。
+具体发布日期和来源见[本次镜像核对记录](docs/SOURCE-REVIEW-2026-12-10.md)。
 
 新模板的克隆系统默认关闭自动升级：PVE `ciupgrade=0`，Cloud-Init 不做全系统升级或自动重启，APT unattended-upgrades 和 DNF/YUM 自动更新任务被屏蔽。Cloud-init、QGA、SSH、CA 证书、curl、Chrony、磁盘扩容、IP/DNS/路由诊断和基本编辑工具在制作阶段提前安装；首次启动不再依赖软件源安装这些软件。手动安装和更新仍可用。此策略只作用于使用新模板和新 Cloud-Init 配置的克隆，不修改 PVE 宿主机或已有克隆。
 

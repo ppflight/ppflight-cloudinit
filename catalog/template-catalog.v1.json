@@ -1,8 +1,8 @@
 {
   "schemaVersion": "ppflight.template-catalog/v1",
   "catalogId": "ppflight-proxmox-templates",
-  "catalogRevision": "2026-11-08.2",
-  "issuedAt": "2026-11-08T15:57:14Z",
+  "catalogRevision": "2026-12-10.1",
+  "issuedAt": "2026-12-10T04:14:28Z",
   "websitePath": "/vps/proxmox-templates",
   "items": [
     {
@@ -18,11 +18,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "ubuntu-jammy-release-amd64",
-        "sha256": "f77bc6d59cb8deaa9657095736b5f5003f7705b47055f01823459715c967de6a",
+        "sha256": "77d19e53656f87c95f1f6c6be59c789083b3f77fa08f9d88011ee04085c61f87",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "f77bc6d59cb8deaa9657095736b5f5003f7705b47055f01823459715c967de6a"
+          "value": "77d19e53656f87c95f1f6c6be59c789083b3f77fa08f9d88011ee04085c61f87"
         }
       },
       "target": {
@@ -32,7 +32,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 730617344,
+      "minimumBytes": 717777408,
       "build": {
         "family": "debian",
         "templateName": "ubuntu-2204",
@@ -88,11 +88,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "almalinux-8-genericcloud-amd64",
-        "sha256": "e9e4e53fa4e9aef65ec6d16e80f1d18acbe1d1a44a47550f9095c4b1ca31f0d7",
+        "sha256": "5c3f62b9649fd5649faaaa204c763d0ce671ba7a3012168f73a20df7a219d9c2",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "e9e4e53fa4e9aef65ec6d16e80f1d18acbe1d1a44a47550f9095c4b1ca31f0d7"
+          "value": "5c3f62b9649fd5649faaaa204c763d0ce671ba7a3012168f73a20df7a219d9c2"
         }
       },
       "target": {
@@ -102,7 +102,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 1664221184,
+      "minimumBytes": 1807941632,
       "build": {
         "family": "rhel",
         "templateName": "almalinux-8",
@@ -123,11 +123,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "debian-13-generic-amd64",
-        "sha256": "ee845b8abcc5107441c452a5454a5711b1dabec34b64bc5f370688003d7bf2ff",
+        "sha256": "3db3aaee83a82db1f4988b7f486d3768318dd75af1a20af13a507196364b499e",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha512",
-          "value": "1207e6e3efaff8ee77ab7a32c156a3eea6a9e53f94cfc48efbd1f49ba554ca36ac62ab27395aa813a1775a8c0a393b1a1ce5377d9e5670f6113e3110c57fee4b"
+          "value": "57c43b80ddfa1d097bbc97d4cade1b13e6804bbd292e529354a5abe492e43a4f9b215f38ec6229cd517621caa2970fba7905a3df5b7869de26faa42e5ad77795"
         }
       },
       "target": {
@@ -137,7 +137,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 438829056,
+      "minimumBytes": 437321728,
       "build": {
         "family": "debian",
         "templateName": "debian-13",
@@ -158,11 +158,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "debian-12-generic-amd64",
-        "sha256": "b242aca2f6dd2fba72c856edf1d9b0df72a9cd093560535142f1e9c9c8128f80",
+        "sha256": "3ebd0e1856e8d80d3faf76209ea0ca41c75aa2b0d8f2ce2e7932ceb9c6df9788",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha512",
-          "value": "ba6073af9f789c0f7d6b73ec1b23bb207f07f06f2d31bfd3ce5e550fe43eb9415ef983dc0e039014cd59797e0cbea5c32592e6900fa8f974f2e4466b88ff0d80"
+          "value": "8798aa4d5fcda63ffe818fd6bc3b8ee5d8837fe2a7346bebc3bf21fc7ee3935094417e649bb08a5678fb9303b30b2bf18d147da56c2447563f2a21471c5a6adf"
         }
       },
       "target": {
@@ -172,7 +172,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 448790528,
+      "minimumBytes": 448397312,
       "build": {
         "family": "debian",
         "templateName": "debian-12",
@@ -193,11 +193,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "centos-stream-9-genericcloud-amd64",
-        "sha256": "ab9c97dd5be775a0171af19d31af5d1b8a79be485d2ac75303bdf76fdbafeed6",
+        "sha256": "b66a028bfb1a7381e021a31af56b02749d663043a82552ca0312c54885d80989",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "ab9c97dd5be775a0171af19d31af5d1b8a79be485d2ac75303bdf76fdbafeed6"
+          "value": "b66a028bfb1a7381e021a31af56b02749d663043a82552ca0312c54885d80989"
         }
       },
       "target": {
@@ -207,7 +207,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 1277231104,
+      "minimumBytes": 1276182528,
       "build": {
         "family": "rhel",
         "templateName": "centos-stream-9",
@@ -228,11 +228,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "centos-stream-10-genericcloud-amd64",
-        "sha256": "901b4c1d06e5e79968abee8d4274bfc915777bbd08a340de0be6dd8e6d28576d",
+        "sha256": "15fb60af0b09b3964c0d33436af46a3ce46b81e6907e8e5ae308914125f7dd9a",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "901b4c1d06e5e79968abee8d4274bfc915777bbd08a340de0be6dd8e6d28576d"
+          "value": "15fb60af0b09b3964c0d33436af46a3ce46b81e6907e8e5ae308914125f7dd9a"
         }
       },
       "target": {
@@ -242,7 +242,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 1047199744,
+      "minimumBytes": 1094844416,
       "build": {
         "family": "rhel",
         "templateName": "centos-stream-10",
@@ -263,11 +263,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "almalinux-9-genericcloud-amd64",
-        "sha256": "6f94881458dfe966474544b12e86d078d81a600457188045d317b0ce3c3bdca7",
+        "sha256": "8d1aefbea25472d141055c2aa0a9da383fae2a948d676de8a689b47f74c1ee5b",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "6f94881458dfe966474544b12e86d078d81a600457188045d317b0ce3c3bdca7"
+          "value": "8d1aefbea25472d141055c2aa0a9da383fae2a948d676de8a689b47f74c1ee5b"
         }
       },
       "target": {
@@ -277,7 +277,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 614662144,
+      "minimumBytes": 584974336,
       "build": {
         "family": "rhel",
         "templateName": "almalinux-9",
@@ -297,11 +297,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "rocky-9-genericcloud-amd64",
-        "sha256": "92c206cc6f790c61583247eefe87890f8828420662c17cacf247cec78ab4eec8",
+        "sha256": "4f88f4209de50813d8054ab97309e7169a580206a0c4ea04f375d36c4846d50e",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "92c206cc6f790c61583247eefe87890f8828420662c17cacf247cec78ab4eec8"
+          "value": "4f88f4209de50813d8054ab97309e7169a580206a0c4ea04f375d36c4846d50e"
         }
       },
       "target": {
@@ -311,7 +311,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 645988352,
+      "minimumBytes": 649199616,
       "build": {
         "family": "rhel",
         "templateName": "rocky-9",
@@ -332,11 +332,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "ubuntu-resolute-release-amd64",
-        "sha256": "5645d0318ad21f643ebb1ac4567514620e9893380b07b0201fda163baa5b7eb5",
+        "sha256": "28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha256",
-          "value": "5645d0318ad21f643ebb1ac4567514620e9893380b07b0201fda163baa5b7eb5"
+          "value": "28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d"
         }
       },
       "target": {
@@ -346,7 +346,7 @@
         "agentEnabled": true,
         "firmware": "ovmf"
       },
-      "minimumBytes": 859090944,
+      "minimumBytes": 845607424,
       "build": {
         "family": "debian",
         "templateName": "ubuntu-2604",
@@ -396,11 +396,11 @@
       "source": {
         "kind": "official-cloud-image",
         "urlKey": "debian-12-generic-amd64",
-        "sha256": "b242aca2f6dd2fba72c856edf1d9b0df72a9cd093560535142f1e9c9c8128f80",
+        "sha256": "3ebd0e1856e8d80d3faf76209ea0ca41c75aa2b0d8f2ce2e7932ceb9c6df9788",
         "format": "qcow2",
         "upstreamChecksum": {
           "algorithm": "sha512",
-          "value": "ba6073af9f789c0f7d6b73ec1b23bb207f07f06f2d31bfd3ce5e550fe43eb9415ef983dc0e039014cd59797e0cbea5c32592e6900fa8f974f2e4466b88ff0d80"
+          "value": "8798aa4d5fcda63ffe818fd6bc3b8ee5d8837fe2a7346bebc3bf21fc7ee3935094417e649bb08a5678fb9303b30b2bf18d147da56c2447563f2a21471c5a6adf"
         }
       },
       "target": {
@@ -410,7 +410,7 @@
         "agentEnabled": true,
         "firmware": "seabios"
       },
-      "minimumBytes": 448790528,
+      "minimumBytes": 448397312,
       "build": {
         "family": "debian",
         "templateName": "debian-12-legacy",

@@ -90,27 +90,27 @@ BUILDER_SETTING_KEYS = {
 # deliberately no CLI or environment override for any source URL.
 URL_SPECS: Mapping[str, Mapping[str, str]] = {
     "almalinux-9-genericcloud-amd64": {
-        "filename": "AlmaLinux-9-GenericCloud-9.8-20261102.x86_64.qcow2",
-        "url": "https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-9.8-20261102.x86_64.qcow2",
+        "filename": "AlmaLinux-9-GenericCloud-9.9-20261130.x86_64.qcow2",
+        "url": "https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-9.9-20261130.x86_64.qcow2",
         "checksumUrl": "https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/CHECKSUM",
         "checksumAlgorithm": "sha256"
     },
     "rocky-9-genericcloud-amd64": {
-        "filename": "Rocky-9-GenericCloud-Base-9.8-20260525.0.x86_64.qcow2",
-        "url": "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base-9.8-20260525.0.x86_64.qcow2",
-        "checksumUrl": "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base-9.8-20260525.0.x86_64.qcow2.CHECKSUM",
+        "filename": "Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2",
+        "url": "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2",
+        "checksumUrl": "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2.CHECKSUM",
         "checksumAlgorithm": "sha256"
     },
     "ubuntu-resolute-release-amd64": {
         "filename": "ubuntu-26.04-server-cloudimg-amd64.img",
-        "url": "https://cloud-images.ubuntu.com/releases/resolute/release-20261016/ubuntu-26.04-server-cloudimg-amd64.img",
-        "checksumUrl": "https://cloud-images.ubuntu.com/releases/resolute/release-20261016/SHA256SUMS",
+        "url": "https://cloud-images.ubuntu.com/releases/resolute/release-20261129/ubuntu-26.04-server-cloudimg-amd64.img",
+        "checksumUrl": "https://cloud-images.ubuntu.com/releases/resolute/release-20261129/SHA256SUMS",
         "checksumAlgorithm": "sha256"
     },
     "ubuntu-jammy-release-amd64": {
         "filename": "ubuntu-22.04-server-cloudimg-amd64.img",
-        "url": "https://cloud-images.ubuntu.com/releases/jammy/release-20261106/ubuntu-22.04-server-cloudimg-amd64.img",
-        "checksumUrl": "https://cloud-images.ubuntu.com/releases/jammy/release-20261106/SHA256SUMS",
+        "url": "https://cloud-images.ubuntu.com/releases/jammy/release-20261109/ubuntu-22.04-server-cloudimg-amd64.img",
+        "checksumUrl": "https://cloud-images.ubuntu.com/releases/jammy/release-20261109/SHA256SUMS",
         "checksumAlgorithm": "sha256",
     },
     "ubuntu-noble-release-amd64": {
@@ -120,33 +120,33 @@ URL_SPECS: Mapping[str, Mapping[str, str]] = {
         "checksumAlgorithm": "sha256",
     },
     "almalinux-8-genericcloud-amd64": {
-        "filename": "AlmaLinux-8-GenericCloud-8.10-20261026.x86_64.qcow2",
-        "url": "https://repo.almalinux.org/almalinux/8/cloud/x86_64/images/AlmaLinux-8-GenericCloud-8.10-20261026.x86_64.qcow2",
+        "filename": "AlmaLinux-8-GenericCloud-8.10-20261123.x86_64.qcow2",
+        "url": "https://repo.almalinux.org/almalinux/8/cloud/x86_64/images/AlmaLinux-8-GenericCloud-8.10-20261123.x86_64.qcow2",
         "checksumUrl": "https://repo.almalinux.org/almalinux/8/cloud/x86_64/images/CHECKSUM",
         "checksumAlgorithm": "sha256",
     },
     "debian-13-generic-amd64": {
-        "filename": "debian-13-generic-amd64-20261103-2651.qcow2",
-        "url": "https://cloud.debian.org/images/cloud/trixie/20261103-2651/debian-13-generic-amd64-20261103-2651.qcow2",
-        "checksumUrl": "https://cloud.debian.org/images/cloud/trixie/20261103-2651/SHA512SUMS",
+        "filename": "debian-13-generic-amd64-20261209-2687.qcow2",
+        "url": "https://cloud.debian.org/images/cloud/trixie/20261209-2687/debian-13-generic-amd64-20261209-2687.qcow2",
+        "checksumUrl": "https://cloud.debian.org/images/cloud/trixie/20261209-2687/SHA512SUMS",
         "checksumAlgorithm": "sha512",
     },
     "debian-12-generic-amd64": {
-        "filename": "debian-12-generic-amd64-20261026-2643.qcow2",
-        "url": "https://cloud.debian.org/images/cloud/bookworm/20261026-2643/debian-12-generic-amd64-20261026-2643.qcow2",
-        "checksumUrl": "https://cloud.debian.org/images/cloud/bookworm/20261026-2643/SHA512SUMS",
+        "filename": "debian-12-generic-amd64-20261209-2687.qcow2",
+        "url": "https://cloud.debian.org/images/cloud/bookworm/20261209-2687/debian-12-generic-amd64-20261209-2687.qcow2",
+        "checksumUrl": "https://cloud.debian.org/images/cloud/bookworm/20261209-2687/SHA512SUMS",
         "checksumAlgorithm": "sha512",
     },
     "centos-stream-9-genericcloud-amd64": {
-        "filename": "CentOS-Stream-GenericCloud-9-20261103.0.x86_64.qcow2",
-        "url": "https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20261103.0.x86_64.qcow2",
-        "checksumUrl": "https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20261103.0.x86_64.qcow2.SHA256SUM",
+        "filename": "CentOS-Stream-GenericCloud-9-20261208.0.x86_64.qcow2",
+        "url": "https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20261208.0.x86_64.qcow2",
+        "checksumUrl": "https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20261208.0.x86_64.qcow2.SHA256SUM",
         "checksumAlgorithm": "sha256",
     },
     "centos-stream-10-genericcloud-amd64": {
-        "filename": "CentOS-Stream-GenericCloud-10-20261103.0.x86_64.qcow2",
-        "url": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261103.0.x86_64.qcow2",
-        "checksumUrl": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261103.0.x86_64.qcow2.SHA256SUM",
+        "filename": "CentOS-Stream-GenericCloud-10-20261207.0.x86_64.qcow2",
+        "url": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261207.0.x86_64.qcow2",
+        "checksumUrl": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261207.0.x86_64.qcow2.SHA256SUM",
         "checksumAlgorithm": "sha256",
     },
 }

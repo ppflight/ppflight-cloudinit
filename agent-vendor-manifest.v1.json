@@ -1,8 +1,8 @@
 {
   "schemaVersion": "ppflight.agent-vendor-manifest/v1",
-  "bundleVersion": "3.3.2",
-  "catalogRevision": "2026-11-08.2",
-  "catalogSha256": "07c01e33806a5ab8147d6bd8c1aff48a0be5775afb8ec419b733740902e1a06d",
+  "bundleVersion": "3.3.3",
+  "catalogRevision": "2026-12-10.1",
+  "catalogSha256": "0c378683e59a34116fd8ce5ceb35493445e9ada2c61b153e367bf36b3996d628",
   "entrypoint": "tools/ppflight-template-bootstrap.py",
   "files": [
     {
@@ -12,12 +12,12 @@
     },
     {
       "path": "tools/ppflight-template-bootstrap.py",
-      "sha256": "2c766ed36a25b0e2974e1f474a1de04907574bea9bc2dd0accd893f09e8d003f",
+      "sha256": "94054fdda12d126c92dcf0314adb583f74569199e992fc4b24507bfe984ec868",
       "requiredAtRuntime": true
     },
     {
       "path": "catalog/template-catalog.v1.json",
-      "sha256": "07c01e33806a5ab8147d6bd8c1aff48a0be5775afb8ec419b733740902e1a06d",
+      "sha256": "0c378683e59a34116fd8ce5ceb35493445e9ada2c61b153e367bf36b3996d628",
       "requiredAtRuntime": true
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "path": "tools/build-template-engine.sh",
-      "sha256": "121b97d0bb2c930555483a439d7d3fd7cb61adf2c83d88285fa7921c91327f79",
+      "sha256": "bde77d07fa6d478b8ec7aca464c7fbc13d79085845348cd044bb9c79741d690a",
       "requiredAtRuntime": true
     },
     {
