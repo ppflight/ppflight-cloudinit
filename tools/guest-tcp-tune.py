@@ -63,6 +63,46 @@ def atomic_write(path, text):
                 temporary.unlink()
 
 
+def fq_layout(qdiscs, tx_queues):
+    roots = [q for q in qdiscs if q.get('root') is True]
+    if len(roots) != 1:
+        return False
+    root = roots[0]
+    if root.get('kind') == 'fq':
+        return True
+    if root.get('kind') != 'mq' or not tx_queues:
+        return False
+    # tc prints the kernel's default 0: handle as :1, :2, ... on leaves.
+    major = root['handle'].split(':')[0].lstrip('0')
+    expected = {major + ':' + format(i, 'x') for i in range(1, tx_queues + 1)}
+    leaves = {q['parent'].lstrip('0') for q in qdiscs if q.get('kind') == 'fq' and q.get('parent')}
+    return expected == leaves
+
+
+def check_fq():
+    devices = set()
+    for family in ('-4', '-6'):
+        routes = json.loads(subprocess.check_output(
+            ['ip', '-j', family, 'route', 'show', 'default'], timeout=10))
+        devices.update(route['dev'] for route in routes if route.get('dev'))
+    if not devices:
+        # A private network or an isolated first boot may have no gateway.
+        devices = {nic.name for nic in Path('/sys/class/net').iterdir()
+                   if (nic / 'device/driver').resolve().name == 'virtio_net'
+                   and (nic / 'operstate').read_text().strip() == 'up'}
+    if not devices:
+        raise RuntimeError('No egress interface available for FQ verification')
+    result = {}
+    for dev in sorted(devices):
+        qdiscs = json.loads(subprocess.check_output(
+            ['tc', '-j', 'qdisc', 'show', 'dev', dev], timeout=10))
+        queues = len(list((Path('/sys/class/net') / dev / 'queues').glob('tx-*')))
+        if not fq_layout(qdiscs, queues):
+            raise RuntimeError('Expected fq on {} ({} TX queues): {}'.format(dev, queues, qdiscs))
+        result[dev] = qdiscs
+    return result
+
+
 def apply():
     if os.geteuid() != 0 or Path('/etc/ppflight-offline-build').exists():
         raise RuntimeError('Run only as root in the booted guest, not during offline preparation')
@@ -82,9 +122,9 @@ def apply():
         actual = (Path('/proc/sys') / key.replace('.', '/')).read_text()
         if actual.split() != expected.split():
             raise RuntimeError('Kernel did not apply ' + key)
-    atomic_write(Path('/etc/modules-load.d/ppflight-tcp-bbr.conf'), 'tcp_bbr\n')
     report = {'version': 1, 'memoryBytes': memory, 'referenceMbps': REFERENCE_MBPS,
               'referenceRttMs': REFERENCE_RTT_MS, 'settings': values,
+              'qdiscs': check_fq(),
               'rateLimitChanged': False, 'swapChanged': False}
     atomic_write(REPORT, json.dumps(report, sort_keys=True, indent=2) + '\n')
 
@@ -92,8 +132,11 @@ def apply():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--check-fq', action='store_true', help='Inspect the live egress queues only')
     args = parser.parse_args()
     if args.dry_run:
         print(render(calculate(memory_bytes(Path('/proc/meminfo').read_text()))), end='')
+    elif args.check_fq:
+        print(json.dumps(check_fq(), sort_keys=True))
     else:
         apply()

@@ -70,6 +70,7 @@ EOF
     dnf_opts=(--setopt=ip_resolve=4 --setopt=timeout=60 --setopt=retries=3 --setopt='*.skip_if_unavailable=False')
     dnf "${dnf_opts[@]}" -y --refresh upgrade
     dnf "${dnf_opts[@]}" -y install cloud-init qemu-guest-agent openssh-server ca-certificates chrony cloud-utils-growpart iproute iputils bind-utils traceroute net-tools vim-minimal sudo policycoreutils
+    command -v tc >/dev/null || dnf "${dnf_opts[@]}" -y install iproute-tc
     command -v curl >/dev/null || dnf "${dnf_opts[@]}" -y install curl
     rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /var/lib/ppflight-template/packages.tsv
     install -d /etc/dnf
@@ -119,12 +120,29 @@ systemctl --root=/ mask "${automatic_units[@]}"
 systemctl --root=/ enable "$ssh_unit" "$time_unit"
 # QGA is activated by its virtio device (often a static unit).
 [[ -f /usr/lib/systemd/system/qemu-guest-agent.service || -f /lib/systemd/system/qemu-guest-agent.service ]]
-for program in cloud-init qemu-ga sshd curl chronyd growpart ip ping; do command -v "$program" >/dev/null; done
+for program in cloud-init qemu-ga sshd curl chronyd growpart ip ping tc; do command -v "$program" >/dev/null; done
 for unit in "${automatic_units[@]}"; do
   [[ "$(readlink "/etc/systemd/system/$unit")" == /dev/null ]]
 done
 # Do not ship shared SSH host keys, instance state, machine identity or seed files.
 cloud-init clean --logs --seed
+# systemd loads these before the first NIC activation. The per-instance hook
+# later adds the RAM-dependent buffers to the same sysctl file.
+install -d -m 0755 /etc/modules-load.d /etc/sysctl.d
+printf '%s\n' tcp_bbr sch_fq > /etc/modules-load.d/ppflight-tcp-bbr.conf
+printf '%s\n' net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr > /etc/sysctl.d/zz-ppflight-tcp.conf
+# Ubuntu's dracut initrd can activate VirtIO before switching to the root
+# filesystem. Include the same early settings there, also on kernel upgrades.
+if [[ "$ID" == ubuntu && -x /usr/bin/dracut ]]; then
+  install -d -m 0755 /etc/dracut.conf.d
+  printf '%s\n' 'add_drivers+=" sch_fq tcp_bbr "' \
+    'install_items+=" /etc/modules-load.d/ppflight-tcp-bbr.conf /etc/sysctl.d/zz-ppflight-tcp.conf "' \
+    > /etc/dracut.conf.d/90-ppflight-fq.conf
+  for initrd in /boot/initrd.img-*; do
+    [[ -f "$initrd" ]] || continue
+    dracut --force --no-hostonly "$initrd" "${initrd#/boot/initrd.img-}"
+  done
+fi
 # Baked per-instance hook also works when the panel replaces cicustom vendor-data
 # with its own network snippet. Do not size buffers using the build appliance RAM.
 install -D -m 0755 /var/tmp/ppflight-guest-tcp-tune.py /usr/local/sbin/ppflight-tcp-tune

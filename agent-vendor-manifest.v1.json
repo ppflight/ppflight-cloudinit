@@ -1,8 +1,8 @@
 {
   "schemaVersion": "ppflight.agent-vendor-manifest/v1",
-  "bundleVersion": "3.3.3",
-  "catalogRevision": "2026-12-10.1",
-  "catalogSha256": "0c378683e59a34116fd8ce5ceb35493445e9ada2c61b153e367bf36b3996d628",
+  "bundleVersion": "3.3.4",
+  "catalogRevision": "2026-12-23.1",
+  "catalogSha256": "bcf05b1d351dd9dd70c8db41535e02387c124c13207123c8e654e54e2a1b288c",
   "entrypoint": "tools/ppflight-template-bootstrap.py",
   "files": [
     {
@@ -12,12 +12,12 @@
     },
     {
       "path": "tools/ppflight-template-bootstrap.py",
-      "sha256": "94054fdda12d126c92dcf0314adb583f74569199e992fc4b24507bfe984ec868",
+      "sha256": "96331bfbd99db9dd0db3cefa071816e06df2de86e809ed8412aa0ac4d6d8c2cf",
       "requiredAtRuntime": true
     },
     {
       "path": "catalog/template-catalog.v1.json",
-      "sha256": "0c378683e59a34116fd8ce5ceb35493445e9ada2c61b153e367bf36b3996d628",
+      "sha256": "bcf05b1d351dd9dd70c8db41535e02387c124c13207123c8e654e54e2a1b288c",
       "requiredAtRuntime": true
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "path": "tools/build-template-engine.sh",
-      "sha256": "bde77d07fa6d478b8ec7aca464c7fbc13d79085845348cd044bb9c79741d690a",
+      "sha256": "ee9c2c9f253e4b3050d5c3762839d99c997f8f47677584c48fea16c100fae8b5",
       "requiredAtRuntime": true
     },
     {
@@ -68,12 +68,12 @@
     {
       "path": "tools/prepare-guest.sh",
       "requiredAtRuntime": true,
-      "sha256": "1ccab750e1d2f0f1904898bf289e13dacdf0b5d065b43c9fd34f7c16b68dfba4"
+      "sha256": "dd79bd6c4d16df300915623ce5b1f2be5b8760ab6331626190de2202408cf49e"
     },
     {
       "path": "tools/verify-guest-boot.py",
       "requiredAtRuntime": true,
-      "sha256": "693c0d50c540ae893b57b9dcac60eabd5a9f2c9ccb014c318254c103cbaa4232"
+      "sha256": "923b701ae1e8e4a829c19085739ae6f5fda2c737cfae28a5eac3ac2eaea824a9"
     },
     {
       "path": "tools/configure-qga.py",
@@ -93,7 +93,7 @@
     {
       "path": "tools/guest-tcp-tune.py",
       "requiredAtRuntime": true,
-      "sha256": "50f75b884de32d8bf2fcc705fc7ea00d3f68d732048de480ebae84f6d09d5c9d"
+      "sha256": "8cbe5dcfa562ed847b6b698d99f66e5b63a9ec2af4d2b3702c77fa895883daa8"
     }
   ],
   "dependencies": {

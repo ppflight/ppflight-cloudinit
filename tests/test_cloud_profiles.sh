@@ -20,6 +20,10 @@ for family in debian rhel; do
   grep -qx 'package_upgrade: false' "$profile"
   grep -qx 'package_reboot_if_required: false' "$profile"
   grep -q 'systemctl, mask,' "$profile"
+  if grep -Eq 'modules-load.d/|tcp_bbr|sch_fq|net.core.default_qdisc|net.ipv4.tcp_congestion_control' "$profile"; then
+    echo "Duplicate TCP configuration in $family vendor-data" >&2
+    exit 1
+  fi
 done
 grep -q 'APT::Periodic::Unattended-Upgrade "0"' "$profile_test_dir/$DEBIAN_SNIPPET"
 grep -q 'apply_updates = no' "$profile_test_dir/$RHEL_SNIPPET"

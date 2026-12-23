@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly SCRIPT_VERSION="3.3.3"
+readonly SCRIPT_VERSION="3.3.4"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)" || exit 1
 readonly SCRIPT_DIR
 CATALOG_HELPER="$SCRIPT_DIR/tools/ppflight-template-bootstrap.py"
@@ -465,20 +465,12 @@ write_files:
       PasswordAuthentication $password_auth
       KbdInteractiveAuthentication no
       PermitEmptyPasswords no
-  - path: /etc/modules-load.d/tcp-bbr.conf
-    owner: root:root
-    permissions: '0644'
-    content: |
-      tcp_bbr
   - path: /etc/sysctl.d/99-ppflight-cloud.conf
     owner: root:root
     permissions: '0644'
     content: |
-      net.core.default_qdisc=fq
-      net.ipv4.tcp_congestion_control=bbr
       kernel.dmesg_restrict=1
 runcmd:
-  - [modprobe, tcp_bbr]
   - [sysctl, --system]
   - [systemctl, enable, --now, chrony]
   - [systemctl, enable, --now, ssh]
@@ -533,20 +525,12 @@ write_files:
       PasswordAuthentication $password_auth
       KbdInteractiveAuthentication no
       PermitEmptyPasswords no
-  - path: /etc/modules-load.d/tcp-bbr.conf
-    owner: root:root
-    permissions: '0644'
-    content: |
-      tcp_bbr
   - path: /etc/sysctl.d/99-ppflight-cloud.conf
     owner: root:root
     permissions: '0644'
     content: |
-      net.core.default_qdisc=fq
-      net.ipv4.tcp_congestion_control=bbr
       kernel.dmesg_restrict=1
 runcmd:
-  - [modprobe, tcp_bbr]
   - [sysctl, --system]
   - [systemctl, enable, --now, sshd]
   - [systemctl, restart, sshd]

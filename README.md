@@ -40,11 +40,11 @@ curl -fsSL https://raw.githubusercontent.com/ppflight/ppflight-cloudinit/main/in
 
 镜像固定到官方日期版地址，并同时验证目录 SHA-256 和官方 checksum，避免 `latest` 更新导致安装中断。
 
-**3.3.3 镜像清单**：已于 2026-12-10 核对各保留系统分支最新发布的官方云镜像，
+**3.3.4 镜像清单**：已于 2026-12-23 核对各保留系统分支最新发布的官方云镜像，
 把这次选中的日期版和校验值写入清单，再在制作阶段安装剩余补丁。
 不是永久沿用旧基础镜像，也不在执行中跟随可变的 `latest` 链接。
 12 个系统/固件选项保留，TCP 首次初始化调优一并包含。
-具体发布日期和来源见[本次镜像核对记录](docs/SOURCE-REVIEW-2026-12-10.md)。
+具体发布日期和来源见[本次镜像核对记录](docs/SOURCE-REVIEW-2026-12-23.md)。
 
 新模板的克隆系统默认关闭自动升级：PVE `ciupgrade=0`，Cloud-Init 不做全系统升级或自动重启，APT unattended-upgrades 和 DNF/YUM 自动更新任务被屏蔽。Cloud-init、QGA、SSH、CA 证书、curl、Chrony、磁盘扩容、IP/DNS/路由诊断和基本编辑工具在制作阶段提前安装；首次启动不再依赖软件源安装这些软件。手动安装和更新仍可用。此策略只作用于使用新模板和新 Cloud-Init 配置的克隆，不修改 PVE 宿主机或已有克隆。
 
@@ -53,6 +53,12 @@ curl -fsSL https://raw.githubusercontent.com/ppflight/ppflight-cloudinit/main/in
 底层构建逻辑保留官方镜像校验、Cloud-Init 配置和安装结果检查。`tools/build-template-engine.sh` 是内部构建入口，供交互菜单和 Agent 共用。Agent 集成见 [接口文档](docs/AGENT-BOOTSTRAP.md) 和 [内置清单](docs/AGENT-VENDORING.md)。
 
 ## 重新制作与更新策略
+
+### 3.3.4 首启队列检查
+
+制作时将 `tcp_bbr` 和 `sch_fq` 写入同一份 `/etc/modules-load.d/ppflight-tcp-bbr.conf`，提前设置 BBR 和 FQ。使用 dracut 的 Ubuntu 同时将这份清单和早期 sysctl 配置放进 initramfs。
+
+首启和制作验收均使用 `tc` 检查默认路由网卡。无默认路由时检查在线 VirtIO 网卡。单队列要求根队列为 `fq`，多队列支持 `mq` 下每个发送队列使用 `fq`。检查失败时显示实际队列，保留网卡现有队列规则。可在客户机内运行 `ppflight-tcp-tune --check-fq` 只读复查，首启结果见 `/var/lib/ppflight-template/tcp-tuning.json` 的 `qdiscs` 字段。
 
 ### 3.3.0：独立的首次启动 TCP 调优
 

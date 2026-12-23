@@ -127,10 +127,14 @@ cat /var/lib/ppflight-template/build-info
 uname -r
 test "$(sysctl -n net.ipv4.tcp_congestion_control)" = bbr
 test "$(sysctl -n net.core.default_qdisc)" = fq
+command -v tc
+/usr/local/sbin/ppflight-tcp-tune --check-fq
 python3 - <<'PY'
 import json
 from pathlib import Path
+assert Path('/etc/modules-load.d/ppflight-tcp-bbr.conf').read_text().splitlines() == ['tcp_bbr', 'sch_fq']
 r = json.loads(Path('/var/lib/ppflight-template/tcp-tuning.json').read_text())
+assert r['qdiscs'], 'Missing first-boot tc verification'
 memory = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:'))) * 1024
 assert r['memoryBytes'] == memory
 assert r['referenceMbps'] == 300 and r['referenceRttMs'] == 200

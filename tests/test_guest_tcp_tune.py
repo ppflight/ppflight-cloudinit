@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +12,66 @@ spec.loader.exec_module(tune)
 
 
 class GuestTcpTests(unittest.TestCase):
+    def test_single_module_list_is_baked_before_boot(self):
+        prepare = (ROOT/'tools/prepare-guest.sh').read_text()
+        self.assertIn("tcp_bbr sch_fq > /etc/modules-load.d/ppflight-tcp-bbr.conf", prepare)
+        self.assertIn('net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr', prepare)
+        self.assertIn('install iproute-tc', prepare)
+        self.assertIn('install_items+=" /etc/modules-load.d/ppflight-tcp-bbr.conf '
+                      '/etc/sysctl.d/zz-ppflight-tcp.conf "', prepare)
+        self.assertNotIn('modules-load.d/', (ROOT/'tools/guest-tcp-tune.py').read_text())
+        self.assertIn('ppflight-tcp-tune --check-fq', (ROOT/'tools/verify-guest-boot.py').read_text())
+
+    def test_fq_requires_exact_egress_scheduler(self):
+        for kind in ('fq', 'fq_codel', 'noqueue', 'pfifo_fast', 'mq'):
+            with self.subTest(kind=kind):
+                root = {'kind': kind, 'root': True, 'handle': '0:'}
+                self.assertEqual(kind == 'fq', tune.fq_layout([root], 1))
+        self.assertFalse(tune.fq_layout([], 1))
+        self.assertFalse(tune.fq_layout([{'kind': 'fq', 'parent': ':1'}], 1))
+
+    def test_mq_requires_fq_on_every_tx_queue(self):
+        root = {'kind': 'mq', 'root': True, 'handle': '0:'}
+        leaves = [{'kind': 'fq', 'parent': ':' + format(i, 'x')} for i in range(1, 11)]
+        self.assertTrue(tune.fq_layout([root] + leaves, 10))
+        self.assertFalse(tune.fq_layout([root] + leaves[:-1], 10))
+        leaves[0]['kind'] = 'fq_codel'
+        self.assertFalse(tune.fq_layout([root] + leaves, 10))
+        self.assertTrue(tune.fq_layout([dict(root, handle='1:'),
+                                        {'kind': 'fq', 'parent': '1:1'}], 1))
+
+    def test_tc_checks_each_default_device_once(self):
+        ipv4 = b'[{"dev":"ens18"}]'
+        ipv6 = b'[{"dev":"ens18"},{"dev":"eth1"}]'
+        good = b'[{"kind":"fq","root":true}]'
+        for second in (good, b'[{"kind":"fq_codel","root":true}]'):
+            with patch.object(tune.subprocess, 'check_output',
+                              side_effect=[ipv4, ipv6, good, second]) as run:
+                if second == good:
+                    self.assertEqual({'ens18': json.loads(good), 'eth1': json.loads(good)},
+                                     tune.check_fq())
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'eth1'):
+                        tune.check_fq()
+                self.assertEqual([c.args[0][-1] for c in run.call_args_list[2:]], ['ens18', 'eth1'])
+
+    def test_no_gateway_checks_only_live_virtio_interfaces(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, driver, state in [('lo', 'loopback', 'up'), ('eth0', 'virtio_net', 'up'),
+                                        ('eth1', 'virtio_net', 'down')]:
+                nic = root/name
+                (nic/'device').mkdir(parents=True)
+                (nic/'device/driver').symlink_to(root/driver)
+                (nic/'operstate').write_text(state)
+            with patch.object(tune, 'Path', return_value=root), patch.object(
+                    tune.subprocess, 'check_output',
+                    side_effect=[b'[]', b'[]', b'[{"kind":"fq","root":true}]', b'[]', b'[]']):
+                self.assertEqual(['eth0'], list(tune.check_fq()))
+                (root/'eth0/operstate').write_text('down')
+                with self.assertRaisesRegex(RuntimeError, 'No egress'):
+                    tune.check_fq()
+
     def test_actual_memory_parser_rejects_missing_or_invalid_values(self):
         self.assertEqual(786432 * 1024, tune.memory_bytes('MemTotal: 786432 kB\nMemFree: 1 kB'))
         for text in ('MemFree: 1 kB', 'MemTotal: 0 kB', 'MemTotal: 1024 MB', 'MemTotal: bad kB'):
