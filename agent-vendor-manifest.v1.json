@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ppflight.agent-vendor-manifest/v1",
-  "bundleVersion": "3.3.4",
+  "bundleVersion": "3.3.5",
   "catalogRevision": "2026-12-23.1",
   "catalogSha256": "bcf05b1d351dd9dd70c8db41535e02387c124c13207123c8e654e54e2a1b288c",
   "entrypoint": "tools/ppflight-template-bootstrap.py",
@@ -68,7 +68,7 @@
     {
       "path": "tools/prepare-guest.sh",
       "requiredAtRuntime": true,
-      "sha256": "dd79bd6c4d16df300915623ce5b1f2be5b8760ab6331626190de2202408cf49e"
+      "sha256": "d50a91d126c75441eff473483fcab9efcdf1e345dd2bf4ca4d1d7c2471441b47"
     },
     {
       "path": "tools/verify-guest-boot.py",

@@ -72,6 +72,11 @@ EOF
     dnf "${dnf_opts[@]}" -y install cloud-init qemu-guest-agent openssh-server ca-certificates chrony cloud-utils-growpart iproute iputils bind-utils traceroute net-tools vim-minimal sudo policycoreutils
     command -v tc >/dev/null || dnf "${dnf_opts[@]}" -y install iproute-tc
     command -v curl >/dev/null || dnf "${dnf_opts[@]}" -y install curl
+    # CentOS Stream 9 cloud-init ships chrony.conf.rhel.tmpl without a centos alias;
+    # provide the matching distro template so cloud-init's ntp module renders cleanly.
+    if [[ -f /etc/cloud/templates/chrony.conf.rhel.tmpl && ! -f "/etc/cloud/templates/chrony.conf.${ID}.tmpl" ]]; then
+      install -m 0644 /etc/cloud/templates/chrony.conf.rhel.tmpl "/etc/cloud/templates/chrony.conf.${ID}.tmpl"
+    fi
     rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /var/lib/ppflight-template/packages.tsv
     install -d /etc/dnf
     cat > /etc/dnf/automatic.conf <<'EOF'
