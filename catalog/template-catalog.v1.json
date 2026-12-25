@@ -1,8 +1,8 @@
 {
   "schemaVersion": "ppflight.template-catalog/v1",
   "catalogId": "ppflight-proxmox-templates",
-  "catalogRevision": "2026-12-23.1",
-  "issuedAt": "2026-12-23T05:07:00Z",
+  "catalogRevision": "2026-12-25.1",
+  "issuedAt": "2026-12-25T18:20:00Z",
   "websitePath": "/vps/proxmox-templates",
   "items": [
     {
@@ -416,6 +416,75 @@
         "templateName": "debian-12-legacy",
         "placeholderIPv4": "192.0.2.12",
         "description": "Debian 12 official GenericCloud image; Legacy BIOS"
+      }
+    },
+    {
+      "templateRef": "fedora-45",
+      "version": "45",
+      "displayName": "Fedora 45 UEFI",
+      "aliases": [
+        "fedora45"
+      ],
+      "architecture": "amd64",
+      "guestType": "qemu",
+      "source": {
+        "kind": "official-cloud-image",
+        "urlKey": "fedora-45-generic-amd64",
+        "sha256": "50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0",
+        "format": "qcow2",
+        "upstreamChecksum": {
+          "algorithm": "sha256",
+          "value": "50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0"
+        }
+      },
+      "target": {
+        "vmid": 9012,
+        "osType": "l26",
+        "diskBus": "scsi0",
+        "agentEnabled": true,
+        "firmware": "ovmf"
+      },
+      "minimumBytes": 580000000,
+      "build": {
+        "family": "rhel",
+        "templateName": "fedora-45",
+        "placeholderIPv4": "192.0.2.13",
+        "description": "Fedora 45 official Cloud Base Generic image"
+      }
+    },
+    {
+      "templateRef": "alpine-323",
+      "version": "3.23",
+      "displayName": "Alpine Linux 3.23 UEFI",
+      "aliases": [
+        "alpine-3.23",
+        "alpine323"
+      ],
+      "architecture": "amd64",
+      "guestType": "qemu",
+      "source": {
+        "kind": "official-cloud-image",
+        "urlKey": "alpine-323-uefi-amd64",
+        "sha256": "3f5fe33be59a095d97799b968171a058333cdd5ed5bc63409a8c9b997409ee3d",
+        "format": "qcow2",
+        "upstreamChecksum": {
+          "algorithm": "sha512",
+          "value": "0216a1c94d89eaf02e43f05c5504ff2031044ecfe219da246102dd9c91cb52227c3994ec08178f6e260c26f11bf4de4ce41722f93cca5a7b6a493e13366fa308"
+        }
+      },
+      "target": {
+        "vmid": 9013,
+        "osType": "l26",
+        "diskBus": "scsi0",
+        "agentEnabled": true,
+        "firmware": "ovmf"
+      },
+      "minimumBytes": 160000000,
+      "build": {
+        "family": "alpine",
+        "templateName": "alpine-323",
+        "placeholderIPv4": "192.0.2.14",
+        "description": "Alpine Linux 3.23 official UEFI Cloud-Init image"
       }
     }
   ]

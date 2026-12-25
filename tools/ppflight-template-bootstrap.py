@@ -47,6 +47,8 @@ ALLOWED_SOURCE_HOSTS = {
     "cloud.debian.org",
     "cloud.centos.org",
     "download.rockylinux.org",
+    "dl.fedoraproject.org",
+    "dl-cdn.alpinelinux.org",
 }
 FILE_CONTENT_STORAGE_TYPES = {"btrfs", "cephfs", "cifs", "dir", "glusterfs", "nfs"}
 BUILDER_SETTING_KEYS = {
@@ -148,6 +150,18 @@ URL_SPECS: Mapping[str, Mapping[str, str]] = {
         "url": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261215.0.x86_64.qcow2",
         "checksumUrl": "https://cloud.centos.org/centos/10-stream/x86_64/images/CentOS-Stream-GenericCloud-10-20261215.0.x86_64.qcow2.SHA256SUM",
         "checksumAlgorithm": "sha256",
+    },
+    "fedora-45-generic-amd64": {
+        "filename": "Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+        "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+        "checksumUrl": "https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-45-1.4-x86_64-CHECKSUM",
+        "checksumAlgorithm": "sha256",
+    },
+    "alpine-323-uefi-amd64": {
+        "filename": "alpine-3.23.8-x86_64-uefi-cloudinit-r0.qcow2",
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/cloud/alpine-3.23.8-x86_64-uefi-cloudinit-r0.qcow2",
+        "checksumUrl": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/cloud/alpine-3.23.8-x86_64-uefi-cloudinit-r0.qcow2.sha512",
+        "checksumAlgorithm": "sha512",
     },
 }
 
@@ -351,11 +365,11 @@ def load_catalog(path: Path = CATALOG_PATH) -> Dict[str, Any]:
         vmids.add(vmid)
         if target["firmware"] not in ("ovmf", "seabios") or target["osType"] != "l26" or target["diskBus"] != "scsi0" or target["agentEnabled"] is not True:
             raise ContractError("CATALOG_TARGET_UNSUPPORTED", "target settings are not supported", {"templateRef": template_ref})
-        if isinstance(item["minimumBytes"], bool) or not isinstance(item["minimumBytes"], int) or item["minimumBytes"] < 64 * 1024 * 1024:
+        if isinstance(item["minimumBytes"], bool) or not isinstance(item["minimumBytes"], int) or item["minimumBytes"] < 32 * 1024 * 1024:
             raise ContractError("CATALOG_MINIMUM_BYTES_INVALID", "minimumBytes is too small", {"templateRef": template_ref})
 
         build = _require_keys(item["build"], ("family", "templateName", "placeholderIPv4", "description"), f"{context}.build")
-        if build["family"] not in ("debian", "rhel") or build["templateName"] != template_ref:
+        if build["family"] not in ("debian", "rhel", "alpine") or build["templateName"] != template_ref:
             raise ContractError("CATALOG_BUILD_INVALID", "build family or templateName is invalid", {"templateRef": template_ref})
         placeholder = _require_string(build["placeholderIPv4"], f"{context}.build.placeholderIPv4", 15)
         try:

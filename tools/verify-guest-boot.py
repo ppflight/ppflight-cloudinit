@@ -111,6 +111,7 @@ def verify(image, vendor, timeout=600, firmware="seabios", memory_mb=2048, witho
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 if ! cloud-init status --wait --long; then
+ grep -iC 3 -E "Failed to set the hostname|Traceback|ERROR|WARNING" /var/log/cloud-init.log 2>/dev/null | tail -n 40 || true
  ip -brief address
  ip route
  cat /etc/netplan/*.yaml 2>/dev/null || true
@@ -149,17 +150,22 @@ test "$before" = "$(sha256sum /etc/sysctl.d/zz-ppflight-tcp.conf)"
 if command -v getenforce >/dev/null; then
  test "$(getenforce)" = Enforcing
 fi
-for unit in apt-daily.timer apt-daily-upgrade.timer dnf-automatic.timer dnf-automatic-install.timer snapd.service snapd.socket; do
+for unit in apt-daily.timer apt-daily-upgrade.timer dnf-automatic.timer dnf-automatic-install.timer dnf5-automatic.timer dnf5-automatic.service snapd.service snapd.socket; do
  if [ -e /usr/lib/systemd/system/$unit ] || [ -e /lib/systemd/system/$unit ]; then
   test "$(systemctl is-enabled "$unit" 2>/dev/null || true)" = masked
  fi
 done
+if command -v rc-service >/dev/null && [ -d /run/openrc ]; then
+ for svc in sshd chronyd qemu-guest-agent; do
+  rc-service "$svc" status >/dev/null
+ done
+fi
 '''
                 if firmware == 'ovmf':
-                    script += '\ntest -d /sys/firmware/efi\nsecure_boot=$(od -An -j4 -N1 -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c)\ntest "$secure_boot" -eq 0\n'
+                    script += '\ntest -d /sys/firmware/efi\npython3 -c "from pathlib import Path; assert Path(\'/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c\').read_bytes()[4] == 0"\n'
                 else:
                     script += '\ntest ! -d /sys/firmware/efi\n'
-                script += '\nroot_bytes=$(df -B1 --output=size / | tail -1)\ntest "$root_bytes" -ge '+str(virtual_size * 7 // 10)+'\n'
+                script += '\nroot_bytes=$(python3 -c "import os; s = os.statvfs(\'/\'); print(s.f_blocks * s.f_frsize)")\ntest "$root_bytes" -ge '+str(virtual_size * 7 // 10)+'\n'
                 execution=agent(root/'qga.sock','guest-exec',{'path':'/bin/sh','arg':['-c',script],'capture-output':True})
                 while time.monotonic()<deadline:
                     result=agent(root/'qga.sock','guest-exec-status',{'pid':execution['pid']})

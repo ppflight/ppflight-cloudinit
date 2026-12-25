@@ -26,9 +26,15 @@ def root_partition(output):
             device, mount = line.split(': ', 1)
             if mount == '/':
                 roots.append(device)
-    if len(roots) != 1 or not re.fullmatch(r'/dev/[sv]da[1-9][0-9]*', roots[0]):
+    if len(roots) != 1:
         raise ValueError('Root layout is not a supported plain partition; original template preserved')
-    return roots[0]
+    plain = re.fullmatch(r'/dev/[sv]da[1-9][0-9]*', roots[0])
+    if plain:
+        return plain[0]
+    btrfs = re.fullmatch(r'btrfsvol:(/dev/[sv]da[1-9][0-9]*)/[A-Za-z0-9._/@-]+', roots[0])
+    if btrfs:
+        return btrfs[1]
+    raise ValueError('Root layout is not a supported plain partition; original template preserved')
 
 
 def size_bytes(size):
@@ -57,7 +63,7 @@ def prepare(source, target, size, profile, firmware="seabios"):
     mounts = run(['guestfish', '--ro', '--format=qcow2', '-a', str(source), '-i', 'mountpoints'], True)
     if firmware == "ovmf" and not any(line.endswith(": /boot/efi") for line in mounts.splitlines()):
         raise ValueError("UEFI image requires a mounted EFI System Partition; original templates preserved")
-    root = root_partition(run(['guestfish', '--ro', '--format=qcow2', '-a', str(source), '-i', 'mountpoints'], True))
+    root = root_partition(mounts)
     root_uuid = run(['guestfish', '--ro', '--format=qcow2', '-a', str(source), '-i', 'vfs-uuid', root], True)
     if not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', root_uuid):
         raise ValueError('Cannot determine the guest root filesystem UUID')
@@ -73,6 +79,7 @@ def prepare(source, target, size, profile, firmware="seabios"):
              '--upload', str(profile.with_name('configure-qga.py')) + ':/var/tmp/ppflight-configure-qga.py',
              '--upload', str(profile.with_name('guest-tcp-tune.py')) + ':/var/tmp/ppflight-guest-tcp-tune.py',
              '--upload', str(profile) + ':/var/tmp/ppflight-prepare-guest.sh',
+             '--run-command', 'if ! command -v bash >/dev/null 2>&1 && command -v apk >/dev/null 2>&1; then apk update && apk add --no-cache bash; fi',
              '--run-command', 'bash /var/tmp/ppflight-prepare-guest.sh', '--delete', '/var/tmp/ppflight-prepare-guest.sh', '--delete', '/var/tmp/ppflight-configure-qga.py', '--delete', '/var/tmp/ppflight-guest-tcp-tune.py', '--no-selinux-relabel', '--no-logfile'])
         if firmware == 'ovmf':
             efi = run(['guestfish', '--ro', '--format=qcow2', '-a', str(target), '-i', 'is-file', '/boot/efi/EFI/BOOT/BOOTX64.EFI'], True)

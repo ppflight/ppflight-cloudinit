@@ -33,6 +33,12 @@ class QgaPolicyTests(unittest.TestCase):
         self.assertEqual('# BLACKLIST_RPC="guest-exec"\n',qga.environment('# BLACKLIST_RPC="guest-exec"\n'))
         self.assertIn('block-rpcs = guest-file-open',qga.configuration('[general]\nblock-rpcs = guest-exec,guest-file-open\n'))
 
+    def test_alpine_ga_opts_allows_non_filter_flags_and_updates_rpc_filters(self):
+        self.assertEqual('GA_OPTS="-m virtio-serial -p /dev/vport2p1"\n',
+                         qga.environment('GA_OPTS="-m virtio-serial -p /dev/vport2p1"\n'))
+        updated = qga.environment('GA_OPTS="--block-rpcs=guest-exec,guest-file-open"\n')
+        self.assertEqual('GA_OPTS="--block-rpcs=guest-file-open"\n', updated)
+
     def test_unknown_filter_cannot_be_silently_overridden(self):
         with self.assertRaises(ValueError):
             qga.environment('FILTER_RPC_ARGS="--unknown=all"\n')
@@ -83,10 +89,79 @@ class ReplacementTests(unittest.TestCase):
             self.assertEqual('a'*40, existing.replace_check(9000, 'test', 'pve01'))
         self.assertEqual(2, len([c for c in commands if 'name,clones' in c]))
 
+    def test_local_dir_storage_allows_safe_replacement_and_blocks_linked_clones_and_backing_chains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            images = root / 'images'
+            tpl_dir = images / '9012'
+            other_dir = images / '105'
+            tpl_dir.mkdir(parents=True)
+            other_dir.mkdir(parents=True)
+            disk = tpl_dir / 'base-9012-disk-0.raw'
+            efi = tpl_dir / 'base-9012-disk-1.qcow2'
+            ci = tpl_dir / 'vm-9012-cloudinit.qcow2'
+            for p in (disk, efi, ci):
+                p.write_bytes(b'placeholder')
+            other = other_dir / 'vm-105-disk-0.qcow2'
+            other.write_bytes(b'QFI\xfbplaceholder')
+            conf_dir = root / 'pve' / 'SG' / 'qemu-server'
+            conf_dir.mkdir(parents=True)
+            other_conf = conf_dir / '105.conf'
+            other_conf.write_text('scsi0: local:105/vm-105-disk-0.qcow2,size=10G\n')
+
+            def make_read(chain_response, snapshots='[{"name":"current"}]', shared=0):
+                def _read(args):
+                    if args[0] == 'pvesh':
+                        if args[2].endswith('/config'):
+                            return json.dumps({
+                                'template': 1, 'name': 'fedora-45', 'tags': 'ppflight-cloudinit', 'digest': 'a'*40,
+                                'scsi0': 'local:9012/base-9012-disk-0.raw,size=10G',
+                                'efidisk0': 'local:9012/base-9012-disk-1.qcow2,efitype=4m',
+                                'ide2': 'local:9012/vm-9012-cloudinit.qcow2,media=cdrom',
+                            })
+                        if args[2].endswith('/current'):
+                            return '{"status":"stopped"}'
+                        if args[2].endswith('/snapshot'):
+                            return snapshots
+                        return json.dumps({'type': 'dir', 'path': str(root), 'shared': shared})
+                    if args[:2] == ['pvesm', 'path']:
+                        return str(images / args[2].split(':', 1)[1])
+                    if args[:3] == ['qemu-img', 'info', '-U']:
+                        return json.dumps(chain_response)
+                    raise AssertionError(f'Unexpected command: {args}')
+                return _read
+
+            safe_chain = [{'filename': str(other)}]
+            with patch.object(existing, 'read', side_effect=make_read(safe_chain)), patch('pathlib.Path.glob', return_value=[other_conf]):
+                self.assertEqual('a'*40, existing.replace_check(9012, 'fedora-45', 'SG'))
+
+            # Reject shared dir storage
+            with patch.object(existing, 'read', side_effect=make_read(safe_chain, shared=1)), patch('pathlib.Path.glob', return_value=[]):
+                with self.assertRaisesRegex(ValueError, 'local storage'):
+                    existing.replace_check(9012, 'fedora-45', 'SG')
+
+            # Reject template with snapshots
+            with patch.object(existing, 'read', side_effect=make_read(safe_chain, snapshots='[{"name":"snap1"},{"name":"current"}]')), patch('pathlib.Path.glob', return_value=[]):
+                with self.assertRaisesRegex(ValueError, 'snapshots'):
+                    existing.replace_check(9012, 'fedora-45', 'SG')
+
+            # Reject qcow2 backing chain pointing to template disk
+            linked_chain = [{'filename': str(other), 'backing-filename': '../9012/base-9012-disk-0.raw'}]
+            with patch.object(existing, 'read', side_effect=make_read(linked_chain)), patch('pathlib.Path.glob', return_value=[other_conf]):
+                with self.assertRaisesRegex(ValueError, 'backing-file chain'):
+                    existing.replace_check(9012, 'fedora-45', 'SG')
+
+            # Reject Proxmox dir linked-clone reference in another VM's .conf
+            other_conf.write_text('scsi0: local:9012/base-9012-disk-0.raw/105/vm-105-disk-0.qcow2,size=10G\n')
+            with patch.object(existing, 'read', side_effect=make_read(safe_chain)), patch('pathlib.Path.glob', return_value=[other_conf]):
+                with self.assertRaisesRegex(ValueError, 'Another VM references'):
+                    existing.replace_check(9012, 'fedora-45', 'SG')
+
 
 class PreparationTests(unittest.TestCase):
     def test_only_supported_unambiguous_root_partitions_expand(self):
         self.assertEqual('/dev/sda4', prepare.root_partition('/dev/sda2: /boot\n/dev/sda4: /'))
+        self.assertEqual('/dev/sda3', prepare.root_partition('btrfsvol:/dev/sda3/root: /\n/dev/sda2: /boot/efi'))
         for output in ('/dev/mapper/root: /', '/dev/sda1: /boot', '/dev/sda2: /\n/dev/sda3: /'):
             with self.assertRaises(ValueError):
                 prepare.root_partition(output)
@@ -235,11 +310,12 @@ class FirmwareTests(unittest.TestCase):
             (vendor/'OVMF_CODE_4M.fd').unlink()
             with self.assertRaises(ValueError): boot.firmware_arguments('ovmf',work,vendor)
 
-    def test_catalog_has_ten_uefi_and_two_distinct_legacy_templates(self):
+    def test_catalog_has_twelve_uefi_and_two_distinct_legacy_templates(self):
         d=json.loads((ROOT/'catalog/template-catalog.v1.json').read_text())
         actual={i['target']['vmid']:i['target']['firmware'] for i in d['items']}
-        self.assertEqual({**dict.fromkeys(range(9000,9010),'ovmf'),9010:'seabios',9011:'seabios'},actual)
-        self.assertEqual(['ubuntu-2404-legacy','debian-12-legacy'],[i['templateRef'] for i in d['items'][-2:]])
+        self.assertEqual({**dict.fromkeys(range(9000,9010),'ovmf'),9010:'seabios',9011:'seabios',9012:'ovmf',9013:'ovmf'},actual)
+        legacy=[i['templateRef'] for i in d['items'] if i['target']['firmware']=='seabios']
+        self.assertEqual(['ubuntu-2404-legacy','debian-12-legacy'],legacy)
 
 if __name__ == '__main__':
     unittest.main()

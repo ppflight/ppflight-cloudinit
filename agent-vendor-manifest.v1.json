@@ -1,8 +1,8 @@
 {
   "schemaVersion": "ppflight.agent-vendor-manifest/v1",
-  "bundleVersion": "3.3.5",
-  "catalogRevision": "2026-12-23.1",
-  "catalogSha256": "bcf05b1d351dd9dd70c8db41535e02387c124c13207123c8e654e54e2a1b288c",
+  "bundleVersion": "3.4.0",
+  "catalogRevision": "2026-12-25.1",
+  "catalogSha256": "ef098337213c9dc62a81fece93f65adae52895482003b01f8cab28a332096ecb",
   "entrypoint": "tools/ppflight-template-bootstrap.py",
   "files": [
     {
@@ -12,17 +12,17 @@
     },
     {
       "path": "tools/ppflight-template-bootstrap.py",
-      "sha256": "96331bfbd99db9dd0db3cefa071816e06df2de86e809ed8412aa0ac4d6d8c2cf",
+      "sha256": "d8c45836dd4e8b208fa46362ba23dc3883830309914dba846fc6cb6ee9a1f66d",
       "requiredAtRuntime": true
     },
     {
       "path": "catalog/template-catalog.v1.json",
-      "sha256": "bcf05b1d351dd9dd70c8db41535e02387c124c13207123c8e654e54e2a1b288c",
+      "sha256": "ef098337213c9dc62a81fece93f65adae52895482003b01f8cab28a332096ecb",
       "requiredAtRuntime": true
     },
     {
       "path": "catalog/template-catalog.schema.json",
-      "sha256": "455ab7e2cfd46a06900cec862d718f656ad7a78299020931c0d664e0b1fe30e7",
+      "sha256": "eab894c76f36ada177313a94477ad021aca74c76077a24a29a236d0e09c164a1",
       "requiredAtRuntime": true
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "path": "tools/build-template-engine.sh",
-      "sha256": "ee9c2c9f253e4b3050d5c3762839d99c997f8f47677584c48fea16c100fae8b5",
+      "sha256": "7f50c68e8b32ac4e70569ee478cb83d3c0104b8dd456b56826dac1afad050997",
       "requiredAtRuntime": true
     },
     {
@@ -58,27 +58,27 @@
     {
       "path": "tools/template-existing.py",
       "requiredAtRuntime": true,
-      "sha256": "b5193d2dee70008e148b056820d7c42473a6e72cec88627e30f3049504621383"
+      "sha256": "39b44918db9dbaa104cab638e1cc99d1b17433893853b20f1ced23b145768a1b"
     },
     {
       "path": "tools/prepare-image.py",
       "requiredAtRuntime": true,
-      "sha256": "11812089a688445e0e0a712e4c65c0f6c7bb34f7063298ece8dd28c5f4cea1f7"
+      "sha256": "f01db55d30c3f964c4c3e4785952296887916638871f8f6567684bf68d9ba9de"
     },
     {
       "path": "tools/prepare-guest.sh",
       "requiredAtRuntime": true,
-      "sha256": "d50a91d126c75441eff473483fcab9efcdf1e345dd2bf4ca4d1d7c2471441b47"
+      "sha256": "f19a4dc099f3db776651231aa2b3ff287504590c2c4e46ff6b473e8c08f5146c"
     },
     {
       "path": "tools/verify-guest-boot.py",
       "requiredAtRuntime": true,
-      "sha256": "923b701ae1e8e4a829c19085739ae6f5fda2c737cfae28a5eac3ac2eaea824a9"
+      "sha256": "a9d533863752327444c089401b0a71c7504834abdf16bd153c128689e2731d24"
     },
     {
       "path": "tools/configure-qga.py",
       "requiredAtRuntime": true,
-      "sha256": "48f465a94bf5c636261ed4bb959d35889c0a3aadedb9f17b3bad401e6e06420c"
+      "sha256": "d2713c38a666e33217151e0bd172155150a6f51d8fb0c177a2f01a13bbe44b48"
     },
     {
       "path": "tools/customer-backup-target.py",
@@ -144,7 +144,9 @@
     "repo.almalinux.org",
     "cloud.debian.org",
     "cloud.centos.org",
-    "download.rockylinux.org"
+    "download.rockylinux.org",
+    "dl.fedoraproject.org",
+    "dl-cdn.alpinelinux.org"
   ],
   "networkRedirectPolicy": {
     "allowed": true,

@@ -100,7 +100,7 @@
         },
         "minimumBytes": {
           "type": "integer",
-          "minimum": 67108864
+          "minimum": 33554432
         },
         "build": {
           "$ref": "#/$defs/build"
@@ -220,7 +220,8 @@
         "family": {
           "enum": [
             "debian",
-            "rhel"
+            "rhel",
+            "alpine"
           ]
         },
         "templateName": {

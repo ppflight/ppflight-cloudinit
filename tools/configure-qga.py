@@ -24,9 +24,11 @@ def environment(text):
             value, count = re.subn(r'--(allow-rpcs|block-rpcs|blacklist)=([a-z0-9,-]*)',
                 lambda m: '--'+m[1]+'='+rpc_list(m[2], m[1]=='allow-rpcs'), value)
             if value.strip() and count == 0:
+                if key == 'GA_OPTS' and not re.search(r'(?:^|\s)(?:-b\b|--(?:allow-rpcs|block-rpcs|blacklist)\b)', value):
+                    return match[0]
                 raise ValueError('Unrecognized QGA filter arguments')
         return key+'='+quote+value+quote
-    return re.sub(r'^(FILTER_RPC_ARGS|BLACKLIST_RPC)=([\'"]?)([^\n]*?)\2[ \t]*$', update, text, flags=re.M)
+    return re.sub(r'^(FILTER_RPC_ARGS|BLACKLIST_RPC|GA_OPTS)=([\'"]?)([^\n]*?)\2[ \t]*$', update, text, flags=re.M)
 
 
 def configuration(text):
@@ -35,7 +37,11 @@ def configuration(text):
 
 
 def main():
-    for path, edit in ((Path('/etc/sysconfig/qemu-ga'), environment), (Path('/etc/qemu/qemu-ga.conf'), configuration)):
+    for path, edit in (
+        (Path('/etc/sysconfig/qemu-ga'), environment),
+        (Path('/etc/conf.d/qemu-guest-agent'), environment),
+        (Path('/etc/qemu/qemu-ga.conf'), configuration),
+    ):
         if path.exists():
             original=path.read_text()
             changed=edit(original)

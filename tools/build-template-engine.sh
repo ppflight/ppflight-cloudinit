@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly SCRIPT_VERSION="3.3.4"
+readonly SCRIPT_VERSION="3.4.0"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)" || exit 1
 readonly SCRIPT_DIR
 CATALOG_HELPER="$SCRIPT_DIR/tools/ppflight-template-bootstrap.py"
@@ -47,6 +47,7 @@ CURRENT_VMID=""
 CURRENT_NAME=""
 DEBIAN_SNIPPET=""
 RHEL_SNIPPET=""
+ALPINE_SNIPPET=""
 CREATED_VMIDS=()
 SELECTED_ROWS=()
 PREPARED_DIR=""
@@ -67,7 +68,7 @@ die() {
 
 usage() {
   cat <<'EOF'
-Build twelve Proxmox Cloud-Init templates from official cloud images.
+Build fourteen Proxmox Cloud-Init templates from official cloud images.
 
 Usage:
   sudo bash build-cloud-templates.sh [options]
@@ -335,8 +336,7 @@ select_templates() {
     [[ "$token" =~ ^[A-Za-z0-9._-]+$ ]] || die "unsafe template selector: $token"
     matched=0
     for row in "${TEMPLATE_ROWS[@]}"; do
-      IFS='|' read -r vmid name _ <<< "$row"
-      aliases="${row##*|}"
+      IFS='|' read -r vmid name _ _ _ _ _ _ _ _ _ _ _ aliases _ <<< "$row"
       if [[ "$token" == "$vmid" || "$token" == "$name" || ",$aliases," == *",$token,"* ]]; then
         if [[ " ${SELECTED_ROWS[*]} " != *" $row "* ]]; then SELECTED_ROWS+=("$row"); fi
         matched=1
@@ -409,7 +409,7 @@ preflight() {
 
 write_snippets() {
   local snippet_dir permit_root password_auth
-  local debian_tmp rhel_tmp debian_hash rhel_hash
+  local debian_tmp rhel_tmp alpine_tmp debian_hash rhel_hash alpine_hash
   snippet_dir="$(resolve_storage_content_dir "$FILE_STORAGE" snippets ppflight-cloudinit-probe.yaml)"
   install -d -m 0755 "$snippet_dir"
 
@@ -423,7 +423,8 @@ write_snippets() {
 
   debian_tmp="$snippet_dir/.ppflight-debian-$$.tmp"
   rhel_tmp="$snippet_dir/.ppflight-rhel-$$.tmp"
-  rm -f -- "$debian_tmp" "$rhel_tmp"
+  alpine_tmp="$snippet_dir/.ppflight-alpine-$$.tmp"
+  rm -f -- "$debian_tmp" "$rhel_tmp" "$alpine_tmp"
 
   cat > "$debian_tmp" <<YAML
 #cloud-config
@@ -506,8 +507,8 @@ package_update: false
 package_upgrade: false
 package_reboot_if_required: false
 bootcmd:
-  - [systemctl, mask, dnf-automatic.timer, dnf-automatic.service, dnf-automatic-download.timer, dnf-automatic-download.service, dnf-automatic-install.timer, dnf-automatic-install.service, dnf-automatic-notifyonly.timer, dnf-automatic-notifyonly.service, yum-cron.service]
-  - [sh, -c, "systemctl stop dnf-automatic.timer dnf-automatic.service dnf-automatic-download.timer dnf-automatic-download.service dnf-automatic-install.timer dnf-automatic-install.service dnf-automatic-notifyonly.timer dnf-automatic-notifyonly.service yum-cron.service 2>/dev/null || true"]
+  - [systemctl, mask, dnf-automatic.timer, dnf-automatic.service, dnf-automatic-download.timer, dnf-automatic-download.service, dnf-automatic-install.timer, dnf-automatic-install.service, dnf-automatic-notifyonly.timer, dnf-automatic-notifyonly.service, dnf5-automatic.timer, dnf5-automatic.service, yum-cron.service]
+  - [sh, -c, "systemctl stop dnf-automatic.timer dnf-automatic.service dnf-automatic-download.timer dnf-automatic-download.service dnf-automatic-install.timer dnf-automatic-install.service dnf-automatic-notifyonly.timer dnf-automatic-notifyonly.service dnf5-automatic.timer dnf5-automatic.service yum-cron.service 2>/dev/null || true"]
 write_files:
   - path: /etc/dnf/automatic.conf
     owner: root:root
@@ -547,13 +548,73 @@ YAML
     mv "$rhel_tmp" "$snippet_dir/$RHEL_SNIPPET"
   fi
   chmod 0644 "$snippet_dir/$RHEL_SNIPPET"
-  log "Immutable Cloud-Init profiles: $DEBIAN_SNIPPET; $RHEL_SNIPPET"
+
+  cat > "$alpine_tmp" <<YAML
+#cloud-config
+disable_root: false
+ssh_pwauth: $([[ "$ALLOW_ROOT_PASSWORD_SSH" == "1" ]] && echo true || echo false)
+ssh_deletekeys: true
+ssh_genkeytypes: [rsa, ecdsa, ed25519]
+timezone: $TIMEZONE
+ntp:
+  enabled: true
+growpart:
+  mode: auto
+  devices: ['/']
+  ignore_growroot_disabled: false
+resize_rootfs: true
+package_update: false
+package_upgrade: false
+package_reboot_if_required: false
+write_files:
+  - path: /etc/ssh/sshd_config.d/00-ppflight-cloud.conf
+    owner: root:root
+    permissions: '0644'
+    content: |
+      PermitRootLogin $permit_root
+      PasswordAuthentication $password_auth
+      KbdInteractiveAuthentication no
+      PermitEmptyPasswords no
+  - path: /etc/sysctl.d/99-ppflight-cloud.conf
+    owner: root:root
+    permissions: '0644'
+    content: |
+      kernel.dmesg_restrict=1
+runcmd:
+  - [sysctl, -p, /etc/sysctl.d/99-ppflight-cloud.conf]
+  - [rc-update, add, sshd, default]
+  - [rc-service, sshd, restart]
+  - [rc-update, add, chronyd, default]
+  - [rc-service, chronyd, restart]
+  - [rc-update, add, qemu-guest-agent, default]
+  - [sh, -c, "rc-service qemu-guest-agent status >/dev/null 2>&1 || rc-service qemu-guest-agent start"]
+YAML
+
+  alpine_hash="$(sha256sum "$alpine_tmp" | awk '{print $1}')"
+  ALPINE_SNIPPET="ppflight-alpine-$alpine_hash.yaml"
+  if [[ -e "$snippet_dir/$ALPINE_SNIPPET" ]]; then
+    rm -f -- "$alpine_tmp"
+  else
+    mv "$alpine_tmp" "$snippet_dir/$ALPINE_SNIPPET"
+  fi
+  chmod 0644 "$snippet_dir/$ALPINE_SNIPPET"
+  log "Immutable Cloud-Init profiles: $DEBIAN_SNIPPET; $RHEL_SNIPPET; $ALPINE_SNIPPET"
+}
+
+snippet_for_family() {
+  case "$1" in
+    debian) printf '%s\n' "$DEBIAN_SNIPPET" ;;
+    rhel) printf '%s\n' "$RHEL_SNIPPET" ;;
+    alpine) printf '%s\n' "$ALPINE_SNIPPET" ;;
+    *) die "unsupported template family: $1" ;;
+  esac
 }
 
 checksum_listing_value() {
   local filename="$1" checksum_file="$2"
-  # Accept both GNU format (HASH [ *]FILENAME) and BSD format
-  # (SHA256 (FILENAME) = HASH), but only for this exact basename.
+  # Accept GNU format (HASH [ *][./]FILENAME), BSD format
+  # (SHA256|SHA512 (FILENAME) = HASH), and single-line bare digest files
+  # dedicated to one artifact (e.g. Alpine *.qcow2.sha512).
   awk -v wanted="$filename" '
     {
       hash = ""
@@ -562,13 +623,22 @@ checksum_listing_value() {
         hash = $1
         name = $2
         sub(/^\*/, "", name)
+        sub(/^\.\//, "", name)
       } else if (($1 == "SHA256" || $1 == "SHA512") && $2 == "(" wanted ")" && $3 == "=" && NF >= 4) {
         hash = $4
         name = wanted
+      } else if (NR == 1 && NF == 1 && ($1 ~ /^[[:xdigit:]]{64}$/ || $1 ~ /^[[:xdigit:]]{128}$/)) {
+        bare = tolower($1)
       }
       if (name == wanted) {
         print tolower(hash)
+        found = 1
         exit
+      }
+    }
+    END {
+      if (!found && NR == 1 && bare != "") {
+        print bare
       }
     }
   ' "$checksum_file"
@@ -664,8 +734,7 @@ prepare_images() {
   for row in "${SELECTED_ROWS[@]}"; do
     IFS='|' read -r vmid name image _ <<< "$row"
     IFS='|' read -r _ _ _ _ _ _ _ _ _ family _ <<< "$row"
-    snippet="$DEBIAN_SNIPPET"
-    [[ "$family" != rhel ]] || snippet="$RHEL_SNIPPET"
+    snippet="$(snippet_for_family "$family")"
     firmware="${row##*|}"
     install -d -m 0700 "$PREPARED_DIR/$vmid"
     prepared="$PREPARED_DIR/$vmid/$image"
@@ -712,8 +781,7 @@ create_template() {
   firmware="${row##*|}"
   [[ "$firmware" == ovmf || "$firmware" == seabios ]] || die "Invalid template firmware"
   IFS='|' read -r vmid name image _url _checksum_url _algorithm _upstream_expected _source_sha256 _minimum_bytes family placeholder_ip description _version _aliases <<< "$row"
-  snippet="$DEBIAN_SNIPPET"
-  [[ "$family" == "rhel" ]] && snippet="$RHEL_SNIPPET"
+  snippet="$(snippet_for_family "$family")"
   [[ -n "$snippet" ]] || die "Cloud-Init profile was not generated for $family"
   qos="$(disk_qos_suffix)"
   description_full="$description; built by ppflight-cloudinit v$SCRIPT_VERSION on $(date -u '+%F')"
@@ -791,8 +859,7 @@ verify_template_network() {
 verify_template() {
   local row="$1" vmid name _image _url _checksum _algorithm _upstream_expected _source_sha256 _minimum_bytes family config disk cloudinit_disk field expected_snippet
   IFS='|' read -r vmid name _image _url _checksum _algorithm _upstream_expected _source_sha256 _minimum_bytes family _ <<< "$row"
-  expected_snippet="$DEBIAN_SNIPPET"
-  [[ "$family" == "rhel" ]] && expected_snippet="$RHEL_SNIPPET"
+  expected_snippet="$(snippet_for_family "$family")"
   config="$(qm config "$vmid")"
   verify_template_network "$config"
   grep -qx "cores: $CORES" <<< "$config" || die "$vmid CPU count mismatch"
@@ -855,7 +922,7 @@ write_manifest() {
     printf 'image_storage=%s\nfile_storage=%s\nbridge=%s\n' "$IMAGE_STORAGE" "$FILE_STORAGE" "$BRIDGE"
     printf 'vlan_tag=%s\n' "${VLAN_TAG:-untagged}"
     printf 'backup_storage=%s\nbackup_policy=%s\n' "${BACKUP_STORAGE:-disabled}" "$backup_policy"
-    printf 'debian_snippet=%s\nrhel_snippet=%s\n' "$DEBIAN_SNIPPET" "$RHEL_SNIPPET"
+    printf 'debian_snippet=%s\nrhel_snippet=%s\nalpine_snippet=%s\n' "$DEBIAN_SNIPPET" "$RHEL_SNIPPET" "$ALPINE_SNIPPET"
     printf 'disk_size=%s\ndisk_ssd=%s\nmemory_mb=%s\ncores=%s\ncpu_type=%s\nqos_enabled=%s\n' "$DISK_SIZE" "$DISK_SSD" "$MEMORY_MB" "$CORES" "$CPU_TYPE" "$ENABLE_QOS"
     for row in "${SELECTED_ROWS[@]}"; do
       IFS='|' read -r vmid name image _ <<< "$row"

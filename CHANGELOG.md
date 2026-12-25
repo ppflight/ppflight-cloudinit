@@ -1,3 +1,10 @@
+## 3.4.0 - 2026-12-25
+
+- 新增 **Fedora 45 UEFI（`VMID 9012`）** 官方 Cloud Base Generic 镜像支持：兼容 Btrfs `subvol=root` 离线扩容与 BLS 启动参数、`dnf5` 升级与 `dnf5-automatic` 屏蔽、SELinux 策略与 `chrony.service`/`dbus.socket` 兼容性修复。
+- 新增 **Alpine Linux 3.23 UEFI（`VMID 9013`）** 官方 UEFI Cloud-Init 镜像支持：新增 OpenRC `alpine` 构建分支与独立 `cloud-init/alpine-root-password-bbr.yaml`，预装 `qemu-guest-agent-openrc`/`python3`/`bash`/`iproute2-tc`/`ifupdown-ng`/`eudev`/`tzdata`，兼容 BusyBox 与 OpenRC 的双轮隔离启动验收及 BBR+fq 调优。
+- 扩展 `tools/template-existing.py` 安全 `--replace` 支持本地 `dir` 目录存储（补充无快照校验、跨节点 `.conf` 链接克隆斜杠路径检查及 `qemu-img info -U --backing-chain` 全盘派生盘检查）。
+- 清单修订升级为 `2026-12-25.1`（共 14 个模板 `9000–9013`），同步补充 `docs/OS-TEMPLATE-WORKFLOW.md` 标准化新增与升级流程说明。
+
 ## 3.3.4 - 2026-12-23
 
 - 9000–9011 统一预加载 tcp_bbr 与 sch_fq，移除重复的 vendor-data 配置。Ubuntu 使用 dracut 时同步早期启动设置，RHEL 系按需安装 iproute-tc。

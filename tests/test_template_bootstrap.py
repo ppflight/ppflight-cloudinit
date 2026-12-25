@@ -120,7 +120,7 @@ class CatalogTests(unittest.TestCase):
         catalog = bootstrap.load_catalog()
         self.assertEqual(catalog["schemaVersion"], bootstrap.CATALOG_SCHEMA)
         self.assertEqual(catalog["websitePath"], "/vps/proxmox-templates")
-        self.assertEqual(len(catalog["items"]), 12)
+        self.assertEqual(len(catalog["items"]), 14)
         self.assertEqual(len(catalog["_catalogSha256"]), 64)
         for item in catalog["items"]:
             self.assertEqual(item["architecture"], "amd64")
@@ -167,7 +167,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_catalog_rows_resolve_only_builtin_https_sources(self):
         rows = bootstrap.catalog_rows(bootstrap.load_catalog())
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 14)
         for row in rows:
             fields = row.split("|")
             self.assertEqual(len(fields), 15)
@@ -319,7 +319,7 @@ class DiscoveryAndPlanTests(unittest.TestCase):
         self.assertIsInstance(plan["requiredBytes"], str)
         self.assertEqual(plan["request"]["backupPolicy"], "required")
         self.assertEqual(plan["request"]["backupStorage"], "pbs-backup")
-        self.assertEqual(len(plan["items"]), 12)
+        self.assertEqual(len(plan["items"]), 14)
         required_item_fields = {
             "phase",
             "state",
@@ -473,7 +473,7 @@ class CLITests(unittest.TestCase):
         )
         value = json.loads(result.stdout)
         self.assertEqual(value["state"], "succeeded")
-        self.assertEqual(value["catalog"]["catalogRevision"], "2026-12-23.1")
+        self.assertEqual(value["catalog"]["catalogRevision"], "2026-12-25.1")
 
 
 if __name__ == "__main__":
